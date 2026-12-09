@@ -1,0 +1,26 @@
+<%= link_to "← Back", chats_path, class: "px-3 mb-4 d-block" %>
+
+<%= turbo_frame_tag "messages" do %>
+  <% @chat.messages.each do |message| %>
+    <% if message.role == "user" %>
+      <div class="d-flex justify-content-end mb-2">
+        <div class="bg-white px-3 pb-0 pt-3 rounded-pill">
+          <%= simple_format(message.content) %>
+        </div>
+      </div>
+    <% elsif message.role == "assistant" %>
+      <div class="d-flex justify-content-start mb-5">
+        <div class="px-3 pb-0 pt-3">
+          <%= raw(render_markdown(message.content)) %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+
+<div class="px-3 mt-4">
+  <%= simple_form_for [@chat, @message], data: { turbo_frame: "messages", controller: "reset-form", action: "turbo:submit-end->reset-form#call" } do |f| %>
+    <%= f.input :content, placeholder: "Ask anything", required: true, label: false %>
+    <%= f.button :submit, "Submit", class: "btn btn-primary" %>
+  <% end %>
+</div>
